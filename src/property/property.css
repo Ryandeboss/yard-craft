@@ -4,3 +4,5 @@
 .photo-panel [role=status]{color:#365e43;line-height:1.45;min-height:32px}.photo-panel .photo-tabs button{flex:1}
 
 .demo-launch{display:block;width:100%;margin:12px 0 7px}.demo-banner{display:grid;gap:4px;padding:12px 14px;background:#f8faf4;border:1px solid #ccd9c7;border-radius:8px;margin-bottom:9px}.demo-banner span,.photo-credit{font-size:12px;color:#506256}.photo-credit a{text-decoration:underline;color:#365940}
+
+.brand-mark{display:inline-flex;align-items:center;gap:8px}.demo-preview{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:9px;margin:10px 0}.demo-launch{font-weight:700}
