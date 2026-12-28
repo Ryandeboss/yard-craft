@@ -1,11 +1,23 @@
-import { Canvas } from '@react-three/fiber';
-export default function Scene() {
- return <Canvas camera={{position:[7,6,9],fov:45}} shadows fallback={<p>WebGL is not supported.</p>} onCreated={({camera})=>camera.lookAt(0,0,0)}>
- <color attach="background" args={['#dce9eb']} />
- <ambientLight intensity={1.5}/><directionalLight position={[5,9,4]} intensity={2} castShadow/>
- <mesh rotation={[-Math.PI/2,0,0]} receiveShadow><planeGeometry args={[12,10]}/><meshStandardMaterial color="#77955e"/></mesh>
- <mesh position={[0,0.11,0]} receiveShadow castShadow><boxGeometry args={[5,0.22,3.5]}/><meshStandardMaterial color="#c3b8a3"/></mesh>
- <mesh position={[-3,0.5,-2]} castShadow><boxGeometry args={[1,1,1]}/><meshStandardMaterial color="#9b7955"/></mesh>
- <gridHelper args={[12,12,'#617b50','#82976d']} position={[0,0.012,0]}/>
- </Canvas>;
+import {Canvas,useFrame,useThree} from '@react-three/fiber';
+import {useEffect,useRef} from 'react';
+import {OrbitControls,PointerLockControls,Sky} from '@react-three/drei';
+import * as THREE from 'three';
+import Property from './Property';
+import type {Category} from './catalog';
+import type {Project,Patio,Placed} from './project';
+export type Mode='design'|'walk'|'overview';
+export type View='back'|'front'|'drive'|'patio';
+const views:Record<View,[number,number,number]>={back:[10,7,13],front:[-10,6,-13],drive:[12,5,-12],patio:[-8,5,12]};
+function Navigation({mode,view,serial,onUnlock}:{mode:Mode;view:View;serial:number;onUnlock:()=>void}){
+ const {camera,gl}=useThree();const keys=useRef(new Set<string>());const controls=useRef<any>(null);
+ useEffect(()=>{const down=(e:KeyboardEvent)=>{if(mode==='walk'&&document.pointerLockElement===gl.domElement)keys.current.add(e.code)};const up=(e:KeyboardEvent)=>keys.current.delete(e.code);const clear=()=>keys.current.clear();window.addEventListener('keydown',down);window.addEventListener('keyup',up);window.addEventListener('blur',clear);document.addEventListener('pointerlockchange',clear);return()=>{window.removeEventListener('keydown',down);window.removeEventListener('keyup',up);window.removeEventListener('blur',clear);document.removeEventListener('pointerlockchange',clear);clear()}},[mode,gl]);
+ useEffect(()=>{if(mode==='walk'){camera.position.y=1.68;return;}if(mode==='overview'){camera.position.set(19,23,23);camera.lookAt(0,0,0)}else{camera.position.set(...views[view]);camera.lookAt(0,1,view==='front'||view==='drive'?-5:7)}controls.current?.target.set(0,1,mode==='overview'?0:view==='front'||view==='drive'?-5:7);controls.current?.update()},[mode,view,serial,camera]);
+ useFrame((_,dt)=>{if(mode!=='walk'||document.pointerLockElement!==gl.domElement)return;const k=keys.current;const f=Number(k.has('KeyW'))-Number(k.has('KeyS'));const s=Number(k.has('KeyD'))-Number(k.has('KeyA'));if(!f&&!s)return;const dir=new THREE.Vector3();camera.getWorldDirection(dir);dir.y=0;dir.normalize();const right=new THREE.Vector3().crossVectors(dir,new THREE.Vector3(0,1,0));const delta=dir.multiplyScalar(f).add(right.multiplyScalar(s)).normalize().multiplyScalar(Math.min(dt,.05)*(k.has('ShiftLeft')?6:3));const next=camera.position.clone().add(delta);if(Math.abs(next.x)<12.3&&Math.abs(next.z)<15.6&&!(Math.abs(next.x)<5.45&&Math.abs(next.z)<4.95))camera.position.copy(next);camera.position.y=1.68});
+ return mode==='walk'?<PointerLockControls selector="#walk-lock" onUnlock={onUnlock}/>:<OrbitControls ref={controls} makeDefault enableDamping maxPolarAngle={Math.PI/2-.07} minDistance={3} maxDistance={55}/>;
+}
+export default function Scene(props:{project:Project;preview:Patio|null;ghost:Placed|null;valid:boolean;mode:Mode;view:View;serial:number;onUnlock:()=>void;onGround:(x:number,z:number)=>void;onSurface:(c:Category)=>void;onObject:(id:string)=>void}){
+ return <Canvas shadows dpr={[1,1.5]} camera={{position:[10,7,13],fov:49,near:.1,far:130}} gl={{preserveDrawingBuffer:true}} fallback={<p>WebGL is unavailable. Open YardCraft on a desktop with graphics acceleration.</p>}>
+ <color attach="background" args={['#c7dce6']}/><fog attach="fog" args={['#c7dce6',48,100]}/><Sky distance={100} sunPosition={[35,42,-18]} turbidity={4} rayleigh={1.8}/><hemisphereLight args={['#e5efff','#65734a',2.1]}/><directionalLight position={[15,24,-12]} intensity={2.6} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-normalBias={.035}/>
+ <Property {...props}/><Navigation mode={props.mode} view={props.view} serial={props.serial} onUnlock={props.onUnlock}/>
+ </Canvas>
 }
