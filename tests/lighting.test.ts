@@ -1,0 +1,2 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {illuminationFactor,luminance} from '../src/property/lighting';
+test('lighting preserves neutral illumination and adjustable shadow',()=>{assert.equal(illuminationFactor(150,150,1),1);assert.equal(illuminationFactor(40,150,0),1);assert.ok(illuminationFactor(40,150,.7)<.7);assert.ok(illuminationFactor(0,255,1)>=.32);assert.ok(illuminationFactor(255,30,1)<=1.25);assert.equal(illuminationFactor(NaN,100,1),1);assert.equal(luminance(100,100,100),100)});

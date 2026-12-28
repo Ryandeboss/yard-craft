@@ -10,7 +10,7 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "tsx --test tests/project.test.ts",
+    "test": "tsx --test tests/project.test.ts tests/lighting.test.ts",
     "test:e2e": "playwright test",
     "assets:fetch": "node scripts/fetch-pbr.mjs"
   },
