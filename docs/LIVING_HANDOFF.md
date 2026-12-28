@@ -101,3 +101,6 @@ Owner clarified no manual testing: use real photo and open directly with finishe
 
 ## Dec 28 — favicon and production demo
 Owner supplied transparent house/leaf logo; converted to 32px PNG favicon and added to site header. Made real-photo demo more visible with a thumbnail and View live demo heading/button. Prior run 52394085762 completed successfully. Owner requests production deployment; release includes direct /?demo=photo route and preconfigured edits. No additional APIs or mapping. New favicon/UI changes not separately browser verified at commit time.
+
+## Dec 28 — clarified spatial renovation requirements
+Owner says current photo editor lacks original simulator functionality; wants real-image starting point while retaining interactive renovation mechanics. Proposed fixed-camera photo-backed 2.5D studio first, reuse original 3D assets/catalog and add transforms, calibrated ground, segmentation/depth and occlusion, then optional multi-photo reconstruction. Detailed proposed milestones in docs/SPATIAL_STUDIO.md. No application changes or production deploy this turn; design discussion only. Mapping remains deferred.
