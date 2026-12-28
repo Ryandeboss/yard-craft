@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {regionMask,detectSurface} from '../src/property/detection';
+function fixture(){const width=40,height=30,data=new Uint8ClampedArray(width*height*4);for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=(y*width+x)*4,gray=x>=10&&x<30&&y>=8&&y<22;data.set(gray?[160,160,160,255]:[70,120,40,255],i)}return {width,height,data}}
+test('detects connected rectangle without spilling into lawn',()=>{const f=fixture(),p={x:.5,y:.5},m=regionMask(f,p,20);assert.equal(m.reduce((s,v)=>s+v,0),280);assert.equal(m[0],0);assert.equal(detectSurface(f,p,20).length,4)});
+test('rejects invalid seed and excessive region',()=>{const f=fixture();assert.equal(detectSurface(f,{x:-1,y:.5},20).length,0);f.data.fill(255);assert.equal(detectSurface(f,{x:.5,y:.5},20).length,0)});
