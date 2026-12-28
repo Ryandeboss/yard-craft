@@ -2,6 +2,7 @@ import {useEffect,useRef,useState} from 'react';
 import {drawPerspective,loadPhotoTextures,type PhotoTextures} from './perspective';
 import {lightingField,shadeSurface,type LightingField} from './lighting';
 import {detectionField,detectSurface,type PixelField} from './detection';
+import {drawPlant} from './features';
 import {materials,objects,type Material,type ObjectKind} from '../simulation/catalog';
 type Point={x:number;y:number};
 type Surface={id:string;kind:'surface';category:string;material:Material;points:Point[];width:number;depth:number};
@@ -20,9 +21,9 @@ function paint(ctx:CanvasRenderingContext2D,e:Edit,w:number,h:number,textures:Ph
  ctx.restore();return;
  }
  const x=e.point.x*w,y=e.point.y*h,s=e.size*w/100;
+ if(e.object!=='standard'&&e.object!=='premium'){drawPlant(ctx,e.object,x,y,s);return;}
  ctx.save();ctx.translate(x,y);ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(0,0,s*.65,s*.2,0,0,Math.PI*2);ctx.fill();
  if(e.object==='standard'||e.object==='premium'){ctx.strokeStyle=e.object==='standard'?'#886140':'#414743';ctx.lineWidth=s*.06;const top=-s*.85;for(const a of [-.55,.55]){ctx.beginPath();ctx.moveTo(a*s,0);ctx.lineTo(a*s,top);ctx.stroke()}ctx.beginPath();ctx.moveTo(-s*.68,top);ctx.lineTo(s*.68,top);ctx.lineTo(s*.4,top-s*.2);ctx.lineTo(-s*.4,top-s*.2);ctx.closePath();ctx.stroke();for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*s*.18,top);ctx.lineTo(i*s*.12,top-s*.2);ctx.stroke()}}
- else {if(e.object==='tree'){ctx.fillStyle='#74573c';ctx.fillRect(-s*.05,-s*.85,s*.1,s*.85)}else if(e.object==='planter'){ctx.fillStyle='#997458';ctx.fillRect(-s*.4,-s*.3,s*.8,s*.3)}const cy=e.object==='tree'?-s*.85:-s*.3;for(let i=0;i<12;i++){ctx.fillStyle=['#42683b','#64874b','#79975a'][i%3];ctx.beginPath();ctx.arc(Math.cos(i*2.4)*s*.25,cy+Math.sin(i*2.4)*s*.19,s*.24,0,Math.PI*2);ctx.fill()}if(e.object==='flowers'||e.object==='planter'){for(let i=0;i<8;i++){ctx.fillStyle=['#e7b8b4','#f0d38a','#e4e5dc'][i%3];ctx.beginPath();ctx.arc(Math.cos(i*2.4)*s*.36,cy+Math.sin(i*2.4)*s*.18,s*.07,0,Math.PI*2);ctx.fill()}}}
  ctx.restore();
 }
 export default function PhotoEditor({url,onExit}:{url:string;onExit:()=>void}){
