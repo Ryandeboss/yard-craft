@@ -13,3 +13,6 @@ Source pages indicate CC0. Select 1K/2K maps and low-poly GLB where possible, do
 
 ## PBR integration pipeline
 Concrete and modern pavers now support optional local diffuse, OpenGL normal and roughness maps. Run npm run assets:fetch to retrieve the 1K JPG variants via the Poly Haven API, verify size/format and available MD5, and generate a SHA-256 provenance manifest. CI attempts acquisition before build; failure falls back to procedural maps. Downloaded binaries are not committed yet; verify API response and artifact before production integration. No external runtime requests. Tree GLB integration remains pending.
+
+## Acquisition correction
+Run 52386553561 showed missing 1K JPG API field despite green fallback QA. Added project-specific User-Agent and direct conventional CDN fallback, with existing format/size/checksum checks. Actual download remains unverified. No GLB binary added.

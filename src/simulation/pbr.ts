@@ -21,7 +21,7 @@ export function useSurfaceMaps(id:Material,color:string,pattern:string,w:number,
     if(active)setLoaded({id,w,d,maps:{map,normalMap,roughnessMap}});
    }catch{if(active)setLoaded(null)}
   })();
-  return()=>{active=false;owned.forEach(t=>t.dispose());setLoaded(null)};
+  return()=>{active=false;owned.forEach(t=>t.dispose())};
  },[id,w,d]);
  return loaded?.id===id&&loaded.w===w&&loaded.d===d?loaded.maps:{map:fallback};
 }

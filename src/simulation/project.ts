@@ -16,12 +16,12 @@ export const validObject=(o:Placed,p:Project)=>{
  return !p.items.some(i=>i.id!==o.id&&Math.hypot(i.x-o.x,i.z-o.z)<r+objectRadius(i.kind));
 };
 export function estimate(p:Project){
- const rows:{name:string;quantity:string;rate:number;total:number}[]=[];
- const surface=(name:string,id:Material,area:number)=>{const m=materialById(id);const sqft=Math.round(area*10.7639);rows.push({name:name+' · '+m.name,quantity:sqft+' sq ft',rate:m.rate,total:sqft*m.rate});};
- if(p.patio)surface('Patio',p.patio.material,p.patio.w*p.patio.d);
- if(p.driveway!==original.driveway)surface('Driveway',p.driveway,4*12);
- if(p.walkway!==original.walkway)surface('Walkway',p.walkway,1.5*7);
- for(const o of p.items){const item=objects.find(i=>i.id===o.kind)!;rows.push({name:item.name,quantity:'1 unit',rate:item.rate,total:item.rate});}
+ const rows:{name:string;quantity:string;rate:number;total:number;unit:string;dimensions?:string}[]=[];
+ const surface=(name:string,id:Material,w:number,d:number)=>{const m=materialById(id);const sqft=Math.round(w*d*10.7639);rows.push({name:name+' · '+m.name,quantity:sqft+' sq ft',rate:m.rate,total:sqft*m.rate,unit:'sq ft',dimensions:(w*3.28084).toFixed(1)+' × '+(d*3.28084).toFixed(1)+' ft'});};
+ if(p.patio)surface('Patio',p.patio.material,p.patio.w,p.patio.d);
+ if(p.driveway!==original.driveway)surface('Driveway',p.driveway,4,12);
+ if(p.walkway!==original.walkway)surface('Walkway',p.walkway,1.5,7);
+ for(const o of p.items){const item=objects.find(i=>i.id===o.kind)!;rows.push({name:item.name,quantity:'1 unit',rate:item.rate,total:item.rate,unit:'each'});}
  return {rows,total:rows.reduce((sum,r)=>sum+r.total,0)};
 }
 
