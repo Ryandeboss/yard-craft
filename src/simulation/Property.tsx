@@ -2,14 +2,15 @@ import {useMemo,useEffect,useState} from 'react';
 import House from './House';
 import Plant from './Plant';
 import {makeSurfaceTexture} from './textures';
+import {useSurfaceMaps} from './pbr';
 import {materialById,type Material,type Category} from './catalog';
 import {type Project,type Patio,type Placed,isPergola} from './project';
 import type {ThreeEvent} from '@react-three/fiber';
 function Box({pos,size,color,roughness=.8}:{pos:[number,number,number];size:[number,number,number];color:string;roughness?:number}){return <mesh position={pos} castShadow receiveShadow><boxGeometry args={size}/><meshStandardMaterial color={color} roughness={roughness}/></mesh>}
 export function ObjectModel({item}:{item:Placed}){const color=item.kind==='premium'?'#414743':'#9b7047';return <group position={[item.x,isPergola(item.kind)?.10:0,item.z]} rotation={[0,item.rotation,0]}>{isPergola(item.kind)?<>{[-1.8,1.8].flatMap(x=>[-1.8,1.8].map(z=><Box key={x+','+z} pos={[x,1.4,z]} size={[.19,2.8,.19]} color={color}/>))}{[-1.8,1.8].map(z=><Box key={z} pos={[0,2.85,z]} size={[4,.22,.22]} color={color}/>)}{Array.from({length:9},(_,i)=><Box key={i} pos={[-1.8+i*.45,3,0]} size={[.13,.16,4]} color={color}/>)}</>:<Plant kind={item.kind}/>}</group>}
 function Surface({x,z,w,d,id,onClick}:{x:number;z:number;w:number;d:number;id:Material;onClick?:(x:number,z:number)=>void}){
- const m=materialById(id);const [hover,setHover]=useState(false);const map=useMemo(()=>{return makeSurfaceTexture(m.color,m.pattern,w/2,d/2)},[m,w,d]);useEffect(()=>()=>map.dispose(),[map]);
- return <mesh position={[x,.055,z]} rotation={[-Math.PI/2,0,0]} receiveShadow onPointerOver={onClick?()=>setHover(true):undefined} onPointerOut={()=>setHover(false)} onClick={onClick?(e)=>{e.stopPropagation();onClick(e.point.x,e.point.z)}:undefined}><planeGeometry args={[w,d]}/><meshStandardMaterial map={map} roughness={.9} emissive={hover?'#333b24':'#000000'}/></mesh>
+ const m=materialById(id);const [hover,setHover]=useState(false);const maps=useSurfaceMaps(id,m.color,m.pattern,w,d);
+ return <mesh position={[x,.055,z]} rotation={[-Math.PI/2,0,0]} receiveShadow onPointerOver={onClick?()=>setHover(true):undefined} onPointerOut={()=>setHover(false)} onClick={onClick?(e)=>{e.stopPropagation();onClick(e.point.x,e.point.z)}:undefined}><planeGeometry args={[w,d]}/><meshStandardMaterial {...maps} roughness={.9} emissive={hover?'#333b24':'#000000'}/></mesh>
 }
 export default function Property({project,preview,ghost,valid,onGround,onSurface,onObject}:{project:Project;preview:Patio|null;ghost:Placed|null;valid:boolean;onGround:(x:number,z:number)=>void;onSurface:(c:Category)=>void;onObject:(id:string)=>void}){
  const grass=useMemo(()=>{return makeSurfaceTexture('#718f4e','grass',15,18)},[]);useEffect(()=>()=>grass.dispose(),[grass]);

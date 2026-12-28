@@ -1,0 +1,8 @@
+{
+  "materials": {
+    "concrete": "concrete_pavement_02",
+    "modern": "square_concrete_pavers"
+  },
+  "source": "https://api.polyhaven.com/files/",
+  "license": "CC0"
+}

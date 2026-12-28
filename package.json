@@ -11,7 +11,8 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "tsx --test tests/project.test.ts",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "assets:fetch": "node scripts/fetch-pbr.mjs"
   },
   "dependencies": {
     "react": "^19.1.0",
