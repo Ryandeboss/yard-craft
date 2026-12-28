@@ -19,3 +19,6 @@ Run 52386553561 showed missing 1K JPG API field despite green fallback QA. Added
 
 ## Verified acquisition
 CI run 52388500313 log confirms six maps downloaded. Browser screenshots show textured patio. CI now requires successful acquisition and archives provenance manifest; Vercel build command explicitly downloads assets before bundling (not yet deployed). This adds build-time dependency on the external asset provider; runtime remains local. GLB models not yet integrated.
+
+## Photo material rendering
+Reuses locally acquired CC0 diffuse maps for concrete and modern pavers, projected into a four-corner homography with a subdivided Canvas2D mesh. Other materials retain schematic patterns. No new downloads, licenses or API fees introduced. No physical shadow reconstruction or true photographic fixture yet.
