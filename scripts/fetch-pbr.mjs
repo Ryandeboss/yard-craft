@@ -23,3 +23,9 @@ for(const [name,id] of Object.entries(manifest.materials)){
 }
 await writeFile(resolve(root,'manifest.json'),JSON.stringify(records,null,2));
 console.log('Downloaded',records.length,'maps; review visual quality and provenance before release.');
+
+// Publicly licensed demonstration photograph, not a customer's image.
+const sample=Buffer.from(await (await fetchChecked('https://upload.wikimedia.org/wikipedia/commons/e/e4/Backyard_%2816885728148%29.jpg')).arrayBuffer());
+if(sample[0]!==255||sample[1]!==216||createHash('sha1').update(sample).digest('hex')!=='d2fde7532c3663aa3813a0719210636b5e9fb3a9')throw new Error('Sample photo integrity check failed');
+await mkdir(resolve('public/samples'),{recursive:true});await writeFile(resolve('public/samples/real-backyard.jpg'),sample);
+console.log('Downloaded and verified real backyard demonstration photo.');
