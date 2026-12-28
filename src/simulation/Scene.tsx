@@ -1,6 +1,6 @@
 import {Canvas,useFrame,useThree} from '@react-three/fiber';
 import {useEffect,useRef} from 'react';
-import {OrbitControls,PointerLockControls,Sky} from '@react-three/drei';
+import {OrbitControls,PointerLockControls,Sky,Environment,Lightformer} from '@react-three/drei';
 import * as THREE from 'three';
 import Property from './Property';
 import type {Category} from './catalog';
@@ -17,7 +17,7 @@ function Navigation({mode,view,serial,onUnlock,project}:{mode:Mode;view:View;ser
 }
 export default function Scene(props:{project:Project;preview:Patio|null;ghost:Placed|null;valid:boolean;mode:Mode;view:View;serial:number;onUnlock:()=>void;onGround:(x:number,z:number)=>void;onSurface:(c:Category)=>void;onObject:(id:string)=>void}){
  return <Canvas shadows dpr={[1,1.5]} camera={{position:[10,7,13],fov:49,near:.1,far:130}} gl={{preserveDrawingBuffer:true}} fallback={<p>WebGL is unavailable. Open YardCraft on a desktop with graphics acceleration.</p>}>
- <color attach="background" args={['#c7dce6']}/><fog attach="fog" args={['#c7dce6',48,100]}/><Sky distance={100} sunPosition={[35,42,-18]} turbidity={4} rayleigh={1.8}/><hemisphereLight args={['#e5efff','#65734a',2.1]}/><directionalLight position={[15,24,-12]} intensity={2.6} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-normalBias={.035}/>
+ <color attach="background" args={['#c7dce6']}/><fog attach="fog" args={['#c7dce6',48,100]}/><Sky distance={100} sunPosition={[35,42,-18]} turbidity={4} rayleigh={1.8}/><Environment resolution={128}><Lightformer form="rect" intensity={2} position={[0,8,0]} rotation={[Math.PI/2,0,0]} scale={[12,12]}/><Lightformer form="rect" intensity={.8} position={[-10,4,5]} scale={[6,6]}/></Environment><hemisphereLight args={['#e5efff','#8a8975',1.1]}/><directionalLight position={[15,24,-12]} intensity={2.2} castShadow shadow-mapSize={[2048,2048]} shadow-camera-left={-22} shadow-camera-right={22} shadow-camera-top={22} shadow-camera-bottom={-22} shadow-normalBias={.035} shadow-radius={3}/>
  <Property {...props}/><Navigation mode={props.mode} view={props.view} serial={props.serial} onUnlock={props.onUnlock} project={props.project}/>
  </Canvas>
 }
