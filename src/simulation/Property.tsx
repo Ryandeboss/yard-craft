@@ -17,9 +17,9 @@ export function Plant({kind='tree'}:{kind?:string}){
  const tree=kind==='tree';return <group scale={tree?1:.42}><mesh position={[0,1.3,0]} castShadow><cylinderGeometry args={[.13,.22,2.6,9]}/><meshStandardMaterial color="#71513a"/></mesh>{Array.from({length:7},(_,i)=><mesh key={i} position={[Math.cos(i*2.4)*.72,2.55+(i%3)*.38,Math.sin(i*2.4)*.72]} castShadow><icosahedronGeometry args={[.95,2]}/><meshStandardMaterial color={['#41643c','#537744','#65854a'][i%3]} roughness={1}/></mesh>)}</group>;
 }
 export function ObjectModel({item}:{item:Placed}){const color=item.kind==='premium'?'#414743':'#9b7047';return <group position={[item.x,isPergola(item.kind)?.10:0,item.z]} rotation={[0,item.rotation,0]}>{isPergola(item.kind)?<>{[-1.8,1.8].flatMap(x=>[-1.8,1.8].map(z=><Box key={x+','+z} pos={[x,1.4,z]} size={[.19,2.8,.19]} color={color}/>))}{[-1.8,1.8].map(z=><Box key={z} pos={[0,2.85,z]} size={[4,.22,.22]} color={color}/>)}{Array.from({length:9},(_,i)=><Box key={i} pos={[-1.8+i*.45,3,0]} size={[.13,.16,4]} color={color}/>)}</>:<Plant kind={item.kind}/>}</group>}
-function Surface({x,z,w,d,id,onClick}:{x:number;z:number;w:number;d:number;id:Material;onClick?:()=>void}){
+function Surface({x,z,w,d,id,onClick}:{x:number;z:number;w:number;d:number;id:Material;onClick?:(x:number,z:number)=>void}){
  const m=materialById(id);const [hover,setHover]=useState(false);const map=useMemo(()=>{const t=texture(m.color,m.pattern);t.repeat.set(w/2,d/2);return t},[m,w,d]);useEffect(()=>()=>map.dispose(),[map]);
- return <mesh position={[x,.055,z]} rotation={[-Math.PI/2,0,0]} receiveShadow onPointerOver={onClick?()=>setHover(true):undefined} onPointerOut={()=>setHover(false)} onClick={onClick?(e)=>{e.stopPropagation();onClick()}:undefined}><planeGeometry args={[w,d]}/><meshStandardMaterial map={map} roughness={.9} emissive={hover?'#333b24':'#000000'}/></mesh>
+ return <mesh position={[x,.055,z]} rotation={[-Math.PI/2,0,0]} receiveShadow onPointerOver={onClick?()=>setHover(true):undefined} onPointerOut={()=>setHover(false)} onClick={onClick?(e)=>{e.stopPropagation();onClick(e.point.x,e.point.z)}:undefined}><planeGeometry args={[w,d]}/><meshStandardMaterial map={map} roughness={.9} emissive={hover?'#333b24':'#000000'}/></mesh>
 }
 function House(){return <group>
  <Box pos={[0,1.65,0]} size={[10,3.3,9]} color="#d5c8b6"/>
@@ -37,11 +37,11 @@ export default function Property({project,preview,ghost,valid,onGround,onSurface
  const click=(e:ThreeEvent<MouseEvent>)=>{e.stopPropagation();onGround(e.point.x,e.point.z)};
  return <><mesh rotation={[-Math.PI/2,0,0]} receiveShadow onClick={click}><planeGeometry args={[26,34]}/><meshStandardMaterial map={grass} roughness={1}/></mesh><Box pos={[0,-.14,-17.8]} size={[42,.2,3]} color="#7c8280"/><House/>
  <Surface x={8} z={-10} w={4} d={12} id={project.driveway} onClick={()=>onSurface('driveway')}/><Surface x={0} z={-8.5} w={1.5} d={7} id={project.walkway} onClick={()=>onSurface('walkway')}/>
- {project.patio&&<Surface {...project.patio} id={project.patio.material} onClick={()=>onSurface('patio')}/>}
+ {project.patio&&<Surface {...project.patio} id={project.patio.material} onClick={(x,z)=>{if(ghost||preview)onGround(x,z);else onSurface('patio')}}/>}
  {[-10,10].map(x=><group key={x} position={[x,0,-2]}><Plant/></group>)}{[-3,-2,2,3].map(x=><group key={x} position={[x,0,-5.5]}><Plant kind="shrub"/></group>)}
  {Array.from({length:25},(_,i)=><Box key={i} pos={[-12+i,0.85,16]} size={[.94,1.7,.13]} color="#a58e70"/>)}{[-12.7,12.7].map(x=><group key={x}>{Array.from({length:15},(_,i)=><Box key={i} pos={[x,.85,2+i]} size={[.13,1.7,.94]} color="#a58e70"/>)}</group>)}
  {project.items.map(item=><group key={item.id} onClick={e=>{e.stopPropagation();onObject(item.id)}}><ObjectModel item={item}/></group>)}
- {preview&&<mesh position={[preview.x,.09,preview.z]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[preview.w,preview.d]}/><meshStandardMaterial color={valid?'#7fbca0':'#d45d4d'} transparent opacity={.65} depthWrite={false}/></mesh>}
- {ghost&&<><ObjectModel item={ghost}/><mesh position={[ghost.x,.095,ghost.z]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[isPergola(ghost.kind)?2.15:.8,32]}/><meshBasicMaterial color={valid?'#5da97c':'#d45d4d'} transparent opacity={.45}/></mesh></>}
+ {preview&&<mesh raycast={()=>{}} position={[preview.x,.09,preview.z]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[preview.w,preview.d]}/><meshStandardMaterial color={valid?'#7fbca0':'#d45d4d'} transparent opacity={.65} depthWrite={false}/></mesh>}
+ {ghost&&<><ObjectModel item={ghost}/><mesh raycast={()=>{}} position={[ghost.x,.095,ghost.z]} rotation={[-Math.PI/2,0,0]}><circleGeometry args={[isPergola(ghost.kind)?2.15:.8,32]}/><meshBasicMaterial color={valid?'#5da97c':'#d45d4d'} transparent opacity={.45}/></mesh></>}
  </>;
 }

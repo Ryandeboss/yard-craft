@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {original,estimate,validPatio,validObject,canWalk,snap,type Project,type Patio,type Placed} from '../src/simulation/project';
+const patio:Patio={x:0,z:10,w:5,d:5,material:'concrete'};
+const base:Project={...original,patio};
+const pergola:Placed={id:'p',kind:'standard',x:0,z:10,rotation:0};
+test('unchanged property costs zero',()=>assert.equal(estimate(original).total,0));
+test('patio area and deterministic rate',()=>{assert.equal(estimate(base).total,2690);assert.equal(estimate({...base,patio:{...patio,material:'brick'}}).total,5111)});
+test('pergola and landscaping totals',()=>assert.equal(estimate({...base,items:[pergola,{id:'s',kind:'shrub',x:8,z:10,rotation:0}]}).total,6285));
+test('driveway and walkway changes only',()=>assert.equal(estimate({...original,driveway:'brick',walkway:'stamped'}).total,517*19+113*16));
+test('patio boundaries and finite dimensions',()=>{assert.ok(validPatio(patio));assert.ok(!validPatio({...patio,z:3}));assert.ok(!validPatio({...patio,w:NaN}));assert.equal(snap(1.24),1)});
+test('pergola requires sufficient patio and objects cannot overlap',()=>{assert.ok(validObject(pergola,base));assert.ok(!validObject(pergola,original));assert.ok(!validObject({...pergola,x:2},base));assert.ok(!validObject({...pergola,id:'p2'},{...base,items:[pergola]}));});
+test('walking blocks house, boundaries and solid objects',()=>{assert.ok(!canWalk(0,0,base));assert.ok(!canWalk(13,10,base));assert.ok(canWalk(8,10,base));assert.ok(!canWalk(8,10,{...base,items:[{id:'s',kind:'shrub',x:8,z:10,rotation:0}]}));});
