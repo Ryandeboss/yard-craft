@@ -16,3 +16,6 @@ Concrete and modern pavers now support optional local diffuse, OpenGL normal and
 
 ## Acquisition correction
 Run 52386553561 showed missing 1K JPG API field despite green fallback QA. Added project-specific User-Agent and direct conventional CDN fallback, with existing format/size/checksum checks. Actual download remains unverified. No GLB binary added.
+
+## Verified acquisition
+CI run 52388500313 log confirms six maps downloaded. Browser screenshots show textured patio. CI now requires successful acquisition and archives provenance manifest; Vercel build command explicitly downloads assets before bundling (not yet deployed). This adds build-time dependency on the external asset provider; runtime remains local. GLB models not yet integrated.

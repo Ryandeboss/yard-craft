@@ -29,7 +29,7 @@ export default function House(){
  <Detail pos={[0,.2,0]} size={[10.14,.4,9.14]} color="#ffffff" map={maps.foundation}/>
  <Gable x={-5}/><Gable x={5}/>
  {[-1,1].map(s=><group key={s}>
- <Detail pos={[0,4.4,s*2.25]} size={[10.8,.16,len]} rotation={[-s*angle,0,0]} color="#ffffff" map={maps.roof}/>
+ <Detail pos={[0,4.4,s*2.25]} size={[10.8,.16,len]} rotation={[s*angle,0,0]} color="#ffffff" map={maps.roof}/>
  <Detail pos={[0,3.22,s*4.73]} size={[10.8,.19,.22]} color="#e7e4da"/>
  <Detail pos={[0,3.12,s*4.86]} size={[10.8,.13,.14]} color="#626a66"/>
  <Detail pos={[4.87,1.72,s*4.7]} size={[.09,3.0,.10]} color="#777e78"/>

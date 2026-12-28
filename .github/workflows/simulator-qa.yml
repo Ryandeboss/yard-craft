@@ -16,7 +16,6 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm run assets:fetch
-        continue-on-error: true
       - run: npm run build
       - run: npm test
       - run: npx playwright install --with-deps chromium
@@ -25,4 +24,6 @@ jobs:
         if: always()
         with:
           name: simulator-qa
-          path: test-results/
+          path: |
+            test-results/
+            public/assets/pbr/manifest.json
