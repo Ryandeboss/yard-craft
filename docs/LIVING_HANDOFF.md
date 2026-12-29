@@ -104,3 +104,6 @@ Owner supplied transparent house/leaf logo; converted to 32px PNG favicon and ad
 
 ## Dec 28 — clarified spatial renovation requirements
 Owner says current photo editor lacks original simulator functionality; wants real-image starting point while retaining interactive renovation mechanics. Proposed fixed-camera photo-backed 2.5D studio first, reuse original 3D assets/catalog and add transforms, calibrated ground, segmentation/depth and occlusion, then optional multi-photo reconstruction. Detailed proposed milestones in docs/SPATIAL_STUDIO.md. No application changes or production deploy this turn; design discussion only. Mapping remains deferred.
+
+## Dec 29 — favicon sizing
+Owner requested larger browser-tab mark. Cropped original supplied transparent logo, removed low-alpha stray pixels and resized proportionally to a 30px-high mark within a 32px canvas (previous opaque mark 24px high). New asset filename avoids old favicon cache. No studio changes. Production release requested implicitly by site appearance change; use a single main fast-forward.
